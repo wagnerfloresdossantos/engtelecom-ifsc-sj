@@ -12,6 +12,15 @@ Estudos recentes investigam o encaminhamento de conversas para atendimento human
 
 Esses resultados indicam que a adoção de uma arquitetura multiagente não representa, necessariamente, uma melhoria em todas as situações. Ainda são necessárias comparações nas quais as arquiteturas utilizem o mesmo modelo, a mesma base de conhecimento, parâmetros equivalentes e cenários de atendimento comparáveis. Também é necessário observar o desenvolvimento da conversa, as decisões de encaminhamento e os recursos utilizados até a conclusão da tarefa.
 
+Este trabalho se insere no contexto da operação e do suporte a serviços de acesso à Internet. Os cenários de atendimento incluem demandas
+relacionadas à cobertura, à instalação e à identificação de sintomas
+como perda de sinal óptico, lentidão e intermitência da conexão. Nesses
+casos, o atendimento precisa coletar e preservar informações técnicas,
+aplicar os procedimentos do provedor e encaminhar a demanda ao setor
+responsável. A pesquisa compara duas arquiteturas de atendimento
+automatizado quanto à capacidade de executar essas etapas e aos
+recursos computacionais utilizados durante a conversa.
+
 \section{Problema de pesquisa}\label{sec:problema}
 
 A escolha entre uma arquitetura de agente único e uma arquitetura multiagente envolve um compromisso entre qualidade, complexidade e custo operacional. A especialização pode melhorar o tratamento de determinadas solicitações, mas exige coordenação entre agentes e pode aumentar o número de chamadas ao modelo e o consumo de tokens.
@@ -21,21 +30,28 @@ Uma avaliação baseada somente em perguntas isoladas não representa todo o fun
 Diante desse contexto, este trabalho busca responder à seguinte pergunta:
 
 \begin{quote}
-Quais diferenças de desempenho são observadas entre uma arquitetura de agente único e uma arquitetura multiagente, ambas baseadas em modelos de linguagem em grande escala e aplicadas a cenários conversacionais de atendimento, quanto à correção e à relevância das respostas, à conclusão das tarefas, à precisão dos encaminhamentos, ao número de chamadas ao modelo e ao consumo de tokens?
+Quais diferenças são observadas entre uma arquitetura de agente único
+e uma arquitetura multiagente no atendimento textual de um provedor
+de Internet, e como essas diferenças variam com o tamanho da base de conhecimento, considerando a qualidade das respostas, a conclusão das
+tarefas, a identificação da área de atendimento e o consumo de recursos?
 \end{quote}
 
 \section{Objetivos}\label{sec:objetivos}
 
 \subsection{Objetivo geral}\label{subsec:objetivo-geral}
 
-Comparar experimentalmente o desempenho de uma arquitetura de agente único e de uma arquitetura multiagente, ambas baseadas em modelos de linguagem em grande escala e aplicadas a cenários conversacionais de atendimento textual de um provedor de Internet.
+Comparar experimentalmente o desempenho de uma arquitetura de agente
+único e de uma arquitetura multiagente, ambas baseadas em modelos de
+linguagem em grande escala e aplicadas a cenários conversacionais de
+atendimento textual de um provedor de Internet, sob duas condições de
+tamanho da base de conhecimento.
 
 \subsection{Objetivos específicos}\label{subsec:objetivos-especificos}
 
 Para alcançar o objetivo geral, foram definidos os seguintes objetivos específicos:
 
 \begin{itemize}
-    \item definir uma base de conhecimento e regras de atendimento comuns às duas arquiteturas;
+    \item definir duas condições de base de conhecimento e regras de atendimento comuns às duas arquiteturas;
 
     \item especificar e implementar um protótipo de agente único e um protótipo multiagente composto por um agente de triagem e agentes especializados;
 
@@ -54,7 +70,12 @@ de um provedor de Internet. Todos os dados empregados serão
 fictícios, sem utilização de conversas ou cadastros de clientes
 reais e sem interação com clientes durante o experimento.
 
-As duas arquiteturas utilizarão o mesmo modelo de linguagem, os mesmos parâmetros de geração e a mesma base de conhecimento. No agente único, as regras e informações serão reunidas em um único contexto. No sistema multiagente, o conteúdo será distribuído conforme as responsabilidades da triagem e dos agentes especializados.
+As duas arquiteturas utilizarão o mesmo modelo de linguagem e os mesmos
+parâmetros de geração. Em cada condição de tamanho da base de
+conhecimento, o conteúdo total será o mesmo para as duas arquiteturas.
+No agente único, as regras e informações serão reunidas em um único
+contexto. No sistema multiagente, o conteúdo será distribuído conforme
+as responsabilidades da triagem e dos agentes especializados.
 
 Serão consideradas quatro áreas de atendimento: primeiro atendimento, comercial, ouvidoria e suporte técnico. Os cenários poderão conter mudanças de assunto durante a conversa, permitindo verificar o comportamento das arquiteturas diante da necessidade de um novo encaminhamento.
 

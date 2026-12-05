@@ -9,6 +9,12 @@ Este capítulo apresenta os conceitos utilizados no desenvolvimento do trabalho 
 
 Os modelos de linguagem em grande escala são capazes de interpretar instruções e produzir textos a partir do contexto fornecido em sua entrada. Em sistemas de atendimento, esses modelos podem ser utilizados para identificar a intenção do usuário, consultar informações e elaborar respostas adequadas à solicitação recebida.
 
+A arquitetura Transformer utiliza mecanismos de atenção que permitem
+relacionar diferentes posições de uma sequência durante seu processamento
+\cite{vaswani2017attention}. Essa arquitetura constitui uma das bases dos
+modelos de linguagem em grande escala e ajuda a compreender como esses
+modelos utilizam as informações fornecidas no contexto para gerar respostas.
+
 Diferentemente de um fluxo baseado somente em regras fixas, um sistema apoiado em \glspl{LLM} pode tratar diferentes formas de expressar uma mesma intenção. Essa característica é útil em conversas nas quais o usuário não segue um roteiro predefinido ou fornece as informações de maneira incompleta.
 
 O comportamento do modelo depende das instruções, das informações disponíveis e do histórico incluído no contexto. Uma resposta também pode variar entre execuções, mesmo quando a entrada é semelhante. Por esse motivo, a utilização de \glspl{LLM} em processos de atendimento exige critérios que permitam verificar a correção das respostas e o cumprimento das regras definidas para o serviço.
@@ -35,6 +41,15 @@ Moncada et al. utilizam agentes especializados para realizar a ingestão de dado
 
 Na arquitetura de agente único, um mesmo agente concentra as funções necessárias ao atendimento. Ele recebe as mensagens, interpreta a solicitação, mantém o histórico, consulta as informações disponíveis e produz a resposta. As regras dos diferentes setores ficam reunidas no contexto desse agente, o que reduz a necessidade de encaminhamentos internos. Por outro lado, o aumento da quantidade de regras e assuntos pode tornar o contexto mais extenso e dificultar a separação das responsabilidades, exigindo que o agente identifique quais instruções devem ser aplicadas em cada situação.
 
+Em tarefas que exigem localizar informações em contextos longos, o
+desempenho dos modelos de linguagem pode variar conforme o comprimento da
+entrada e a posição da informação relevante. Nos experimentos analisados,
+o desempenho foi geralmente menor quando a informação necessária estava
+no meio do contexto \cite{liu2024lost}. Esse resultado motiva a comparação
+entre dois tamanhos de base de conhecimento neste trabalho. A comparação
+permitirá investigar se o aumento da base afeta de maneira diferente o
+desempenho do agente único e da arquitetura multiagente.
+
 Na arquitetura multiagente, as responsabilidades são divididas entre agentes com funções específicas. Lee, Tseng e Chen~\cite{lee2025} propõem essa organização para sistemas de suporte à operação de telecomunicações, distinguindo um agente principal (\textit{Chief Agent}) e agentes especializados (\textit{Specific Agents}). O agente principal utiliza LangGraph para organizar o fluxo de execução e adota o paradigma ReWOO, que separa o planejamento das ações, a execução das ferramentas e a elaboração da resposta final. Os agentes especializados representam funções de diferentes sistemas e acessam informações por meio de ferramentas, APIs e extração de dados de páginas web. A proposta ilustra a separação entre coordenação e execução de tarefas específicas. Entretanto, os benefícios de eficiência, escalabilidade e flexibilidade discutidos pelos autores não são acompanhados de uma avaliação quantitativa própria que compare as arquiteturas de agente único e multiagente sob condições equivalentes.
 
 Amri et al.~\cite{amri2026} comparam arquiteturas de agente único e multiagente na decisão de encaminhar conversas para atendimento humano. No agente único, um mesmo agente analisa a solicitação e aciona ferramentas de recuperação de informações ou transferência. Na arquitetura multiagente, o processamento inclui a coleta de contexto, a extração de dados do cliente em conversas em andamento e um agente de roteamento, que direciona a solicitação a agentes de perguntas frequentes, reclamações ou transferência. Os experimentos utilizam os modelos GPT-4.1 e Gemini 2.5 Flash sobre o conjunto QiscusCS, composto por 100 diálogos e 4.265 enunciados. Com GPT-4.1, o Macro F1 aumenta de 0,5356 no agente único para 0,6159 no multiagente; com Gemini 2.5 Flash, passa de 0,3333 para 0,6260. Entretanto, a AUC com GPT-4.1 diminui de 0,7017 para 0,6881, enquanto com Gemini aumenta de 0,6053 para 0,6646. Esses resultados mostram que os ganhos dependem do modelo e da métrica considerada, reforçando a necessidade de comparar as arquiteturas sob condições equivalentes.
@@ -58,6 +73,13 @@ A comunicação entre os agentes não ocorrerá de maneira livre. As trocas ser�
 
 \textcite{yan2026} analisam os sistemas multiagentes a partir da comunicação estabelecida entre seus componentes. Segundo essa perspectiva, não basta avaliar separadamente a capacidade de cada agente, pois o resultado também depende das mensagens trocadas, do conteúdo transferido e das decisões tomadas durante a execução.
 
+As falhas em sistemas multiagentes baseados em modelos de linguagem podem
+ser agrupadas em problemas de projeto do sistema, desalinhamento entre
+agentes e falhas na verificação da tarefa \cite{cemri2025fail}. No contexto
+do atendimento deste trabalho, essas categorias ajudam a interpretar, respectivamente, regras ambíguas de encaminhamento, perda de informações
+durante a troca de agente e encerramento da conversa com uma solicitação
+ainda pendente.
+
 Falhas em um componente podem afetar as etapas seguintes de um sistema multiagente. \textcite{owotogbe2025} discute esse problema ao investigar a robustez de sistemas formados por agentes baseados em modelos de linguagem. Embora a injeção deliberada de falhas não faça parte do escopo deste trabalho, a possibilidade de propagação de erros justifica o registro do fluxo percorrido por cada atendimento.
 
 \subsection{Avaliação de sistemas conversacionais}
@@ -73,12 +95,31 @@ Além da avaliação, o DeepEval será utilizado como apoio à preparação dos 
 
 Informações objetivas, como a fila selecionada, o número de chamadas ao modelo, o consumo de tokens e a ocorrência de uma transferência, serão verificadas diretamente nos registros da execução. Essa combinação permite complementar a avaliação por LLM com medidas obtidas sem o julgamento do modelo.
 
-Como a avaliação baseada em modelo pode apresentar variações ou interpretações inadequadas, as duas arquiteturas serão analisadas com o mesmo modelo avaliador, as mesmas configurações e os mesmos critérios. Amostras das avaliações automáticas também serão conferidas manualmente.
+\textcite{zheng2023judging} identificam limitações na avaliação
+por modelos de linguagem, incluindo os vieses de posição, verbosidade e autopreferência. O viés de posição pode influenciar a escolha quando duas respostas são apresentadas em determinada ordem. O viés de verbosidade pode favorecer respostas mais longas, mesmo quando a extensão adicional não melhora a qualidade. A autopreferência pode favorecer respostas geradas pelo próprio modelo avaliador ou por modelos da mesma família. Para mitigar esses vieses, as conversas serão avaliadas individualmente, sem identificação da arquitetura e com o mesmo modelo avaliador, as mesmas configurações e os mesmos critérios. A concordância entre a avaliação automática e a revisão manual será analisada conforme o procedimento descrito na Seção 3.7.
 
 \section{Trabalhos relacionados}
 \label{sec:trabalhos-relacionados}
 
 Os trabalhos analisados abordam diferentes aspectos do uso de modelos de linguagem e sistemas multiagentes. Alguns apresentam aplicações voltadas ao atendimento, enquanto outros tratam do reconhecimento de intenções, da comunicação entre agentes e da robustez dessas arquiteturas.
+
+A busca bibliográfica inicial foi realizada em 31 de agosto de 2026 nas
+bases IEEE Xplore, ACM Digital Library e Scopus. A estratégia combinou
+termos em inglês referentes a modelos de linguagem de grande escala
+(\textit{large language model} e LLM), arquiteturas de agente único e
+multiagente (\textit{single-agent} e \textit{multi-agent}, com variações
+de grafia) e atendimento conversacional (\textit{chatbot},
+\textit{conversational agent}, \textit{customer service} e
+\textit{customer support}). O protocolo cobriu o período de 2021 a 2026
+e considerou artigos de periódicos e de conferências com revisão por
+pares, em português ou inglês.
+
+Após a aplicação dos filtros nas bases, foram importados 250 registros
+para o Zotero. A remoção de 34 duplicatas deixou 216 registros para
+triagem por título e resumo, dos quais 153 foram mantidos ao final dessa
+etapa. Durante a revisão do pré-projeto, foram incorporadas referências
+indicadas pelo orientador sobre Transformers, uso de contextos longos,
+falhas em sistemas multiagentes e avaliação de agentes conversacionais.
 
 Moncada et al.~\cite{moncada2025} apresentam uma arquitetura multiagente para automatizar a classificação e a geração de respostas a chamados de suporte técnico. A solução utiliza o framework CrewAI e o modelo GPT-4.1-mini, distribuindo o processamento entre três agentes: o \textit{Reader Agent}, responsável pela leitura e estruturação dos dados de um arquivo CSV; o \textit{Classifier Agent}, que classifica os chamados como incidente, problema, solicitação ou mudança; e o \textit{Analyzer Agent}, que analisa a prioridade, extrai palavras-chave e produz uma resposta contextualizada.
 
@@ -94,7 +135,13 @@ O reconhecimento de intenções é investigado por \textcite{yang2025}, que prop
 
 A avaliação utiliza 30 consultas sintéticas geradas com o modelo Qwen2.5-Turbo, também empregado nos experimentos de reconhecimento de intenções. Os autores comparam três configurações: TF-IDF executado no cliente, TF-IDF executado na nuvem e reconhecimento diretamente por LLM. As duas configurações de TF-IDF apresentam acurácia de 43,5\%, com tempos médios de resposta de 1,28~ms no cliente e 14,56~ms na nuvem. O LLM alcança acurácia de 77,2\%, mas apresenta tempo médio de 2.005,94~ms. Os resultados evidenciam um compromisso entre acurácia e tempo de resposta, motivando o uso do método mais leve antes do acionamento do modelo de linguagem.
 
-Entretanto, as tabelas apresentam os resultados dos métodos separadamente, sem informar a acurácia e o tempo médio do fluxo completo em duas etapas. Também não quantificam o consumo de tokens ou o custo computacional da solução combinada. A avaliação com poucas consultas sintéticas limita a abrangência dos resultados e concentra-se na seleção do agente, sem verificar a continuidade do atendimento, a retenção de informações ou a conclusão das tarefas após o encaminhamento.
+Entretanto, os resultados dos métodos são apresentados separadamente,
+sem indicar a acurácia do fluxo completo em duas etapas nem quantificar
+o consumo de tokens ou o custo de execução da solução combinada.
+A avaliação envolve 30 consultas sintéticas e concentra-se na seleção
+do agente. Assim, seus resultados deixam em aberto aspectos como a
+continuidade do atendimento, a retenção de informações e a conclusão
+da tarefa após o encaminhamento.
 
 \textcite{amri2026} comparam arquiteturas de agente único e multiagente na decisão de encaminhar conversas para atendimento humano. A avaliação utiliza o conjunto QiscusCS, composto por 100 diálogos e 4.265 enunciados, anotados por três especialistas do atendimento da empresa Qiscus. Cada enunciado recebe uma indicação sobre a necessidade de intervenção humana. As duas arquiteturas são avaliadas com GPT-4.1 e Gemini 2.5 Flash, utilizando temperatura de 0,7. As métricas incluem precisão, revocação, F1 por classe, Macro F1 e área sob a curva ROC (AUC).
 
@@ -102,9 +149,20 @@ Com GPT-4.1, a arquitetura multiagente alcança Macro F1 de 0,6159, enquanto o a
 
 Os autores também observam uma tendência de transferência mais cedo nas configurações multiagentes, especialmente com Gemini, o que pode encaminhar para humanos solicitações que o chatbot ainda poderia resolver. A análise evidencia, portanto, um compromisso entre identificar a necessidade de intervenção e preservar a capacidade de atendimento automatizado. Como limitações, a avaliação utiliza dados de uma única empresa, e o conjunto de dados e o código não são disponibilizados publicamente, restringindo a reprodução independente dos experimentos. Além disso, as métricas concentram-se na decisão de transferência, sem avaliar diretamente a qualidade das respostas, a conclusão das tarefas ou o consumo de recursos ao longo do atendimento.
 
+O $\tau$-bench é um benchmark que utiliza um modelo de linguagem para
+simular o usuário em conversas de atendimento nos domínios de varejo e
+transporte aéreo. Durante a interação, o agente segue regras do domínio e
+utiliza ferramentas para executar ações. A avaliação da tarefa compara o
+estado final do banco de dados com o estado esperado \cite{yao2024taubench}.
+Para este trabalho, o benchmark serve de referência para discutir a
+avaliação da conclusão de tarefas em conversas com múltiplos turnos e o
+uso de usuários simulados.
+
 A comunicação em sistemas multiagentes baseados em modelos de linguagem é analisada por \textcite{yan2026}, que organizam a literatura a partir de dois níveis complementares. No nível do sistema, examinam as arquiteturas, os objetivos e os protocolos de comunicação. No nível interno, analisam as estratégias de interação, os paradigmas utilizados para formular e interpretar mensagens, os interlocutores e o conteúdo compartilhado. Essa organização permite examinar não apenas quais agentes compõem um sistema, mas também quando, com quem e de que forma eles trocam informações.
 
-A revisão distingue cinco arquiteturas de comunicação: plana, hierárquica, por equipes, de sociedade e híbrida. Nas arquiteturas planas, os agentes interagem sem uma coordenação central, favorecendo a flexibilidade, mas ampliando o esforço de comunicação conforme cresce o número de participantes. Nas hierárquicas, agentes de níveis superiores coordenam a execução dos demais, facilitando a delegação de tarefas, embora possam introduzir gargalos de processamento e atrasos entre camadas. A organização por equipes reúne especialistas em grupos, enquanto a de sociedade considera interações regidas por normas compartilhadas. As arquiteturas híbridas combinam características dessas organizações.
+A revisão distingue cinco arquiteturas de comunicação: plana, hierárquica, por equipes, de sociedade e híbrida. Nas arquiteturas planas, os agentes interagem sem uma coordenação central, favorecendo a flexibilidade, mas ampliando o esforço de comunicação conforme cresce o número de participantes. Nas arquiteturas hierárquicas, agentes de níveis superiores coordenam a execução dos demais, facilitando a delegação de tarefas. Essa
+organização também concentra decisões nos componentes responsáveis
+pela coordenação e exige comunicação entre os níveis da arquitetura. A organização por equipes reúne especialistas em grupos, enquanto a de sociedade considera interações regidas por normas compartilhadas. As arquiteturas híbridas combinam características dessas organizações.
 
 Entre os principais desafios identificados estão o aumento da demanda computacional, a interpretação inadequada das informações compartilhadas, a interoperabilidade entre protocolos e a segurança das mensagens. Os autores também apontam limitações nas avaliações existentes, que frequentemente privilegiam o desempenho individual dos agentes e deixam de medir propriedades do sistema, como eficiência da coordenação, volume de comunicação e robustez diante de mensagens desatualizadas ou incorretas. A contribuição do artigo consiste na classificação e na análise dos mecanismos descritos na literatura, sem apresentar um experimento próprio que compare agente único e multiagente sob condições controladas.
 
@@ -158,8 +216,8 @@ O \autoref{quadro:trabalhos-relacionados} sintetiza as abordagens, os principais
         com acionamento de LLM quando a similaridade é baixa &
         Acurácia de 43,5\% com TF-IDF e 77,2\% com LLM;
         menor tempo de resposta com TF-IDF &
-        30 consultas sintéticas; sem resultados consolidados
-        do fluxo combinado ou avaliação após o encaminhamento \\
+        30 consultas sintéticas; sem acurácia do fluxo combinado,
+        análise de tokens e custo ou avaliação após o encaminhamento \\
         \hline
 
         \textcite{amri2026} &
@@ -171,6 +229,15 @@ O \autoref{quadro:trabalhos-relacionados} sintetiza as abordagens, os principais
         dados de uma empresa e sem análise do consumo de recursos \\
         \hline
 
+        \textcite{yao2024taubench} &
+        Benchmark de atendimento com usuário simulado
+        por LLM e agente com ferramentas e regras do domínio &
+        Conclusão da tarefa verificada pela comparação
+        entre o estado final do banco de dados e o esperado &
+        Avaliação em varejo e transporte aéreo, sem comparação
+        entre agente único e multiagente \\
+        \hline
+        
         \textcite{yan2026} &
         Revisão da literatura centrada na comunicação
         em sistemas multiagentes &
@@ -200,6 +267,6 @@ Os trabalhos analisados apresentam diferentes aplicações da divisão de respon
 
 Conforme sintetizado no \autoref{quadro:trabalhos-relacionados}, os estudos possuem escopos distintos e oferecem evidências complementares. Entre eles, o trabalho de \textcite{amri2026} é o que mais se aproxima da comparação proposta, pois avalia agente único e multiagente com os mesmos modelos sobre diálogos de atendimento. Entretanto, suas métricas concentram-se na decisão de transferência para humanos. Os demais trabalhos apresentam avaliações de chamados ou intenções, propostas arquiteturais, uma revisão dos mecanismos de comunicação e um plano de investigação da robustez.
 
-Nesse conjunto de estudos, não foi identificada uma comparação que avalie conjuntamente a qualidade das respostas, a retenção de informações, a conclusão das tarefas, os encaminhamentos entre setores e os recursos consumidos durante conversas com múltiplos turnos. Essa lacuna dificulta compreender se os possíveis benefícios da especialização compensam o esforço adicional de coordenação em atendimentos que envolvem mudanças de assunto e diferentes áreas de responsabilidade.
+Entre os estudos discutidos nesta seção, não foi identificada uma comparação que avalie conjuntamente a qualidade das respostas, a retenção de informações, a conclusão das tarefas, os encaminhamentos entre setores e os recursos consumidos durante conversas com múltiplos turnos. Essa lacuna dificulta compreender se os possíveis benefícios da especialização compensam o esforço adicional de coordenação em atendimentos que envolvem mudanças de assunto e diferentes áreas de responsabilidade.
 
-Para investigar essa questão, este trabalho propõe implementar uma arquitetura de agente único e uma arquitetura multiagente para o atendimento textual de um provedor de Internet. As duas utilizarão o mesmo modelo de linguagem, parâmetros de geração equivalentes, a mesma base de conhecimento e os mesmos cenários sintéticos. A comparação considerará tanto o desenvolvimento e o resultado das conversas quanto o número de chamadas ao modelo, o consumo de tokens e o custo estimado de execução. O procedimento de implementação, os cenários e os critérios de avaliação são apresentados no capítulo seguinte.
+Para investigar essa questão, este trabalho propõe implementar uma arquitetura de agente único e uma arquitetura multiagente para o atendimento textual de um provedor de Internet. As duas utilizarão o mesmo modelo de linguagem, parâmetros de geração equivalentes, o mesmo conteúdo total da base de conhecimento em cada nível de tamanho e os mesmos cenários sintéticos. A comparação considerará tanto o desenvolvimento e o resultado das conversas quanto o número de chamadas ao modelo, o consumo de tokens e o custo estimado de execução. O procedimento de implementação, os cenários e os critérios de avaliação são apresentados no capítulo seguinte.

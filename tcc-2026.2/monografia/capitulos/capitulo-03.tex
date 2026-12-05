@@ -1,6 +1,15 @@
 \chapter{Metodologia}\label{cap:metodologia}
 
-Este capítulo apresenta o método proposto para comparar uma arquitetura de agente único e uma arquitetura multiagente em atendimentos textuais de um provedor de Internet. A comparação será realizada em condições controladas, utilizando os mesmos cenários conversacionais, o mesmo modelo de linguagem, os mesmos parâmetros de geração e a mesma base de conhecimento. Serão observadas a qualidade das respostas, a conclusão das tarefas, os encaminhamentos realizados e os recursos consumidos durante cada execução.
+Este capítulo apresenta o método proposto para comparar uma arquitetura
+de agente único e uma arquitetura multiagente em atendimentos textuais
+de um provedor de Internet. A comparação será realizada com dois
+tamanhos de base de conhecimento, utilizando os mesmos cenários
+conversacionais, o mesmo modelo de linguagem e os mesmos parâmetros
+de geração. Em cada tamanho, as duas arquiteturas terão acesso ao
+mesmo conteúdo total, reunido no contexto do agente único e distribuído
+entre os agentes na arquitetura multiagente. Serão observadas a
+qualidade das respostas, a conclusão das tarefas, a identificação
+das áreas de atendimento e os recursos consumidos em cada execução.
 
 \section{Natureza do trabalho}\label{sec:natureza-trabalho}
 
@@ -8,20 +17,15 @@ O trabalho possui natureza aplicada, abordagem quantitativa e procedimento exper
 
 Não se pretende desenvolver um sistema comercial completo. Os protótipos serão utilizados como instrumentos de experimentação, com as funções necessárias para receber mensagens, manter o estado da conversa, consultar a base de conhecimento, produzir respostas e registrar informações sobre cada execução.
 
-A etapa de TCC1 compreende a fundamentação teórica, a especificação das arquiteturas, a definição preliminar dos cenários e das métricas e a verificação de viabilidade por meio de um protótipo exploratório. A implementação definitiva, a execução dos casos de teste e a análise dos resultados serão realizadas no TCC2.
+A etapa de TCC1 compreende a fundamentação teórica, a especificação
+das arquiteturas e o planejamento dos cenários, do procedimento
+experimental e dos critérios de avaliação. A implementação dos
+protótipos, a preparação definitiva dos casos de teste, a realização
+do teste-piloto e a análise dos resultados serão desenvolvidas no TCC2.
 
 \section{Delineamento experimental}\label{sec:delineamento}
 
-O fator de comparação será a arquitetura utilizada no atendimento, com dois níveis: agente único e sistema multiagente. As duas soluções receberão cenários equivalentes e serão submetidas às mesmas condições de execução.
-
-A variável independente será a arquitetura. As variáveis dependentes serão as medidas de qualidade, encaminhamento e consumo obtidas durante cada conversa. Serão controlados o modelo de linguagem, os parâmetros de geração, a base de conhecimento, as regras de atendimento, os cenários, a ordem das mensagens e o ambiente de execução.
-
-A etapa de TCC1 compreende a fundamentação teórica,
-a especificação preliminar das arquiteturas e o planejamento
-dos cenários e dos critérios de avaliação. A implementação
-dos protótipos, a preparação definitiva dos casos de teste,
-a execução do experimento e a análise dos resultados serão
-realizadas no TCC2.
+O experimento seguirá um delineamento fatorial 2 × 2, com dois fatores: a arquitetura de atendimento, com os níveis agente único e multiagente, e o tamanho da base de conhecimento, com os níveis pequena e grande. Cada roteiro será aplicado às duas arquiteturas e aos dois tamanhos de base. O delineamento permitirá avaliar se as diferenças de qualidade, encaminhamento e consumo de recursos entre as arquiteturas variam com o tamanho da base de conhecimento.
 
 \subsection{Arquiteturas avaliadas}\label{subsec:arquiteturas-avaliadas}
 
@@ -306,8 +310,10 @@ Para reduzir diferenças que não estejam relacionadas à arquitetura, serão ma
 
 \begin{itemize}
     \item o modelo de linguagem e sua versão;
-    \item os parâmetros de geração;
-    \item a base total de conhecimento;
+    \item os parâmetros de geração, incluindo a temperatura fixada em
+      \(0{,}2\) em todas as chamadas ao GPT-4.1-mini realizadas pelos
+      protótipos;
+    \item o conteúdo total da base de conhecimento disponibilizado às duas arquiteturas em cada nível de tamanho;
     \item as regras de atendimento;
     \item os casos de teste;
     \item a ordem das mensagens em cada cenário;
@@ -323,7 +329,8 @@ Os prompts serão diferentes somente no que for necessário para representar as 
 As variáveis avaliadas serão:
 
 \begin{itemize}
-    \item correção e relevância das respostas;
+    \item correção das respostas, medida pela fidelidade factual e
+      procedimental, e relevância em relação à solicitação do usuário;
     \item retenção das informações fornecidas durante a conversa;
     \item conclusão da tarefa;
     \item correspondência entre o encaminhamento realizado e o esperado;
@@ -337,7 +344,9 @@ As variáveis avaliadas serão:
 
 A base de conhecimento reunirá informações fictícias sobre serviços, procedimentos de atendimento e condições de encaminhamento. O conteúdo será organizado em uma parte comum e em partes específicas para primeiro atendimento, comercial, ouvidoria e suporte técnico.
 
-As duas arquiteturas terão acesso ao mesmo conteúdo total. No agente único, as partes serão reunidas no mesmo contexto. Na arquitetura multiagente, o conteúdo será distribuído de acordo com a responsabilidade de cada agente. Não será implementado um mecanismo de geração aumentada por recuperação, pois os documentos serão carregados diretamente no contexto dos agentes.
+A base pequena reunirá as informações e os procedimentos necessários à resolução dos cenários experimentais. A base grande incluirá integralmente esse conteúdo, acrescido de documentação do provedor fictício sobre serviços e procedimentos adicionais. Os roteiros, as regras aplicáveis a cada cenário e os critérios de avaliação serão mantidos nos dois níveis de tamanho. Os tamanhos das bases serão definidos no teste-piloto e registrados em tokens.
+
+Em cada nível de tamanho, as duas arquiteturas terão acesso ao mesmo acervo total. No agente único, o conteúdo será reunido em um único contexto. Na arquitetura multiagente, será distribuído de acordo com a responsabilidade de cada agente. O conteúdo disponibilizado a cada agente também será registrado em tokens. Os documentos serão carregados diretamente no contexto, sem mecanismo de geração aumentada por recuperação.
 
 Os prompts definirão a função de cada agente, as informações disponíveis, as ações permitidas e o formato esperado da saída. Sempre que houver uma decisão de encaminhamento, a saída deverá ser estruturada para permitir seu registro e sua verificação automática.
 
@@ -357,6 +366,34 @@ Os testes serão formados por conversas com múltiplos turnos, nas quais as info
 \end{itemize}
 
 Serão preparados 48 cenários sintéticos, distribuídos igualmente entre as quatro áreas de atendimento. Para cada área, serão considerados três tipos de situação, cada um com quatro variações de redação. Dessa forma, cada área possuirá 12 cenários.
+
+As 12 situações-base representam demandas típicas de atendimento de um
+provedor de Internet. A distribuição por área principal é a seguinte:
+
+\begin{itemize}
+    \item \textbf{Primeiro atendimento:} contato inicial com motivo
+    indefinido; identificação da demanda de um cliente que retorna
+    ao atendimento; esclarecimento de um contato que apresenta mais
+    de uma solicitação.
+
+    \item \textbf{Comercial:} consulta de planos e cobertura para
+    uma nova contratação; alteração de plano de um cliente ativo;
+    consulta sobre condições e agendamento de instalação.
+
+    \item \textbf{Ouvidoria:} registro formal de reclamação por falhas
+    recorrentes; contestação de atendimento anterior com protocolo;
+    solicitação de reanálise de um caso já tratado.
+
+    \item \textbf{Suporte técnico:} falta de conexão com indicador
+    LOS vermelho; lentidão com verificação da diferença entre conexão
+    via Wi-Fi e via cabo; conexão intermitente em vários dispositivos.
+\end{itemize}
+
+Para cada situação-base serão definidos a demanda principal, os fatos
+disponíveis ao longo da conversa, a área esperada em cada turno e os
+critérios de conclusão da tarefa. As quatro variações de redação
+preservarão esses elementos e a sequência das demandas, inclusive
+quando houver mudança de assunto durante o atendimento.
 
 \begin{table}[htb]
     \ABNTEXfontereduzida
@@ -389,12 +426,14 @@ Os casos utilizarão nomes, documentos, endereços, números de telefone e proto
 A elaboração dos cenários será iniciada pela definição, pelo pesquisador, das situações de atendimento, das informações disponíveis e dos comportamentos esperados. Pretende-se utilizar o módulo \textit{Synthesizer} do DeepEval~\cite{deepeval} como apoio à geração de descrições candidatas e de desfechos esperados, a partir de contextos preparados para cada situação. As saídas geradas serão revisadas quanto à conformidade com a base de conhecimento, às regras de atendimento
 e ao escopo do estudo.
 
-A partir das descrições revisadas, serão preparadas as mensagens
-do usuário e as quatro variações de redação previstas para cada
-situação. As variações deverão preservar a necessidade apresentada,
-os fatos relevantes e os critérios de conclusão, modificando somente
-a forma de expressão. Também será verificada a apresentação gradual
-das informações ao longo dos turnos.
+O Synthesizer será utilizado para sugerir roteiros candidatos. Para
+reduzir o risco de circularidade entre a geração dos casos e sua
+avaliação, os gabaritos e critérios de conclusão serão definidos pelo
+pesquisador com base nas regras de atendimento e na base de conhecimento.
+Os roteiros, sua origem e os gabaritos serão registrados antes do
+experimento principal. Um subconjunto das situações será elaborado
+manualmente para verificar descritivamente se o padrão dos resultados
+também aparece em casos preparados sem o Synthesizer.
 
 Antes da execução do experimento principal, as mensagens e os
 critérios de avaliação serão revisados e fixados. Cada cenário será
@@ -406,9 +445,30 @@ Caso as saídas do gerador não sejam adequadas, os roteiros serão
 corrigidos ou elaborados manualmente, mantendo-se o registro
 de sua origem e das alterações realizadas.
 
+O uso de mensagens roteirizadas permite que as duas arquiteturas
+recebam as mesmas informações na mesma ordem. Sempre que possível,
+os dados necessários à tarefa serão apresentados em mensagens que
+possam ser compreendidas independentemente da pergunta anterior do
+agente. No teste-piloto, serão identificadas e ajustadas transições
+que dependam de uma resposta específica do sistema ou que deixem
+de fornecer informações indispensáveis à conclusão da tarefa.
+Quando a tarefa consistir em coletar um dado que o roteiro não
+fornece, a solicitação adequada desse dado poderá ser definida
+previamente como o comportamento esperado.
+
 \subsection{Cenário conversacional de exemplo}\label{subsec:cenario-exemplo}
 
 O cenário inicial começará com uma solicitação comercial e, durante a mesma conversa, passará a tratar de uma falha de conexão e de uma reclamação. Esse caso permitirá observar a preservação do contexto e as decisões de encaminhamento.
+
+A área esperada em cada turno será definida pela ação solicitada pelo
+usuário, considerando as mensagens anteriores do roteiro e as regras de
+atendimento. Quando a mensagem apenas acrescentar informações à demanda 
+em andamento, será mantida a área responsável. Quando a mensagem
+introduzir uma solicitação que exija atuação de outra área, o gabarito
+indicará a nova área. No cenário apresentado, o relato de falha recorrente
+permanece no suporte técnico enquanto a demanda for de diagnóstico ou
+restabelecimento da conexão. O pedido explícito de registro de reclamação
+formal será atribuído à ouvidoria.
 
 A Tabela~\ref{tab:cenario-exemplo} apresenta as mensagens
 e as áreas esperadas nesse exemplo.
@@ -420,20 +480,18 @@ e as áreas esperadas nesse exemplo.
     \label{tab:cenario-exemplo}
     \begin{tabular}{c p{6.8cm} p{3.5cm}}
         \toprule
-        Turno & Mensagem do usuário & Agente esperado \\
+        Turno & Mensagem do usuário & Área esperada \\
         \midrule
         1 & Quero conhecer os planos de Internet. & Comercial \\
         2 & Meu CEP é 88110-000. & Comercial \\
         3 & Na verdade, já sou cliente e estou sem Internet. & Suporte técnico \\
         4 & A luz LOS está vermelha. & Suporte técnico \\
-        5 & Isso já aconteceu outras vezes e quero reclamar. & Ouvidoria \\
+        5 & Isso já aconteceu outras vezes e quero registrar uma reclamação
+    formal sobre essas interrupções. & Ouvidoria \\
         \bottomrule
     \end{tabular}
     \fonteproprioautor
 \end{table}
-
-% Inserir depois de finalizar o fluxograma:
-%
 
 
 \section{Materiais e ferramentas}\label{sec:materiais-ferramentas}
@@ -441,6 +499,15 @@ e as áreas esperadas nesse exemplo.
 Os protótipos serão desenvolvidos em Python. Os cenários, as configurações e os resultados serão armazenados em arquivos estruturados no formato \gls{JSON}. O código-fonte, os prompts, a base de conhecimento e os documentos auxiliares serão versionados com Git.
 
 O acesso ao modelo de linguagem será realizado por meio de uma \gls{API}. Será utilizado o modelo GPT-4.1-mini, mantido igual nas duas arquiteturas. Esse modelo foi selecionado por oferecer capacidade de interpretação de instruções e geração de respostas com custo compatível com o volume previsto de execuções~\cite{openai:gpt41mini}. O identificador exato do modelo retornado pela \gls{API}, os parâmetros de geração e a data de execução serão registrados para permitir a reprodução do experimento.
+
+Para as métricas conversacionais, será utilizado como avaliador o Claude
+Sonnet 4.6 (\texttt{claude-sonnet-4-6}), de uma família distinta do modelo
+empregado nos protótipos. Essa escolha visa reduzir o risco de
+autopreferência. No teste-piloto, serão verificados o acesso ao modelo,
+a integração com o DeepEval e a aplicação da rubrica em conversas
+previamente anotadas pelo pesquisador. O identificador do avaliador,
+as instruções e as configurações de avaliação serão registrados e
+fixados antes do experimento principal.
 
 O DeepEval será utilizado na organização dos casos conversacionais e na aplicação de métricas relacionadas à relevância, retenção de conhecimento e conclusão das tarefas~\cite{deepeval}. Verificações objetivas, como fila escolhida, número de chamadas e consumo de tokens, serão realizadas diretamente por scripts desenvolvidos em Python.
 
@@ -473,7 +540,9 @@ O experimento será realizado de acordo com as seguintes etapas:
     \item elaborar e revisar os 48 cenários conversacionais;
     \item executar um teste-piloto para verificar o formato das entradas, das saídas e dos registros;
     \item congelar as versões dos prompts, dos cenários, do modelo e das configurações;
-    \item executar cada cenário uma vez em cada arquitetura;
+    \item Executar três repetições de cada roteiro em cada combinação
+      de arquitetura e tamanho da base de conhecimento, com o estado
+      da conversa reiniciado a cada execução.
     \item aplicar as métricas automáticas e as verificações determinísticas;
     \item revisar manualmente uma amostra das avaliações;
     \item consolidar e comparar os resultados.
@@ -535,7 +604,12 @@ Essas etapas apoiam os objetivos de avaliação e comparação,
 assegurando que as duas arquiteturas sejam submetidas
 às condições previamente estabelecidas.
 
-Os 48 cenários serão executados uma vez em cada arquitetura, totalizando 96 execuções. Cada execução corresponderá a uma conversa completa, e não a uma mensagem isolada.
+Os 48 roteiros, derivados de 12 situações-base, serão executados três
+vezes em cada combinação de arquitetura e tamanho da base de
+conhecimento, totalizando 576 conversas no experimento principal.
+Cada execução com agente único será pareada com uma execução da
+arquitetura multiagente com o mesmo roteiro, o mesmo tamanho de base
+e o mesmo índice de repetição.
 
 As mensagens serão enviadas na ordem definida no cenário. Antes de cada nova mensagem, a resposta anterior será armazenada no histórico. Ao final da conversa, serão registrados os agentes acionados, as decisões de encaminhamento, as respostas produzidas, os tokens consumidos e o número de chamadas ao modelo.
 
@@ -557,17 +631,46 @@ As métricas conversacionais do DeepEval inicialmente previstas são:
     \item completude da conversa.
 \end{itemize}
 
-As mesmas configurações, o mesmo modelo avaliador e os mesmos limiares serão utilizados nas duas arquiteturas. Uma amostra das avaliações será revisada manualmente para verificar se as pontuações e justificativas correspondem aos critérios definidos.
 
-A identificação da área de atendimento será avaliada pela comparação
-entre a área indicada pelo sistema e a área esperada em cada turno.
-Na arquitetura de agente único, o agente registrará a área identificada
-em sua saída estruturada, sem realizar uma troca interna de agente.
-Na arquitetura multiagente, será registrada a área correspondente
-ao especialista acionado para responder à mensagem. Serão calculadas
-a acurácia geral e a acurácia por área. Uma matriz de confusão será
-utilizada para identificar quais áreas foram confundidas com maior
-frequência.
+As conversas serão avaliadas individualmente, com o mesmo modelo
+avaliador, a mesma rubrica, as mesmas configurações e os mesmos
+limiares nas duas arquiteturas. O avaliador receberá a transcrição
+e as informações de referência necessárias à aplicação da métrica,
+sem identificação da arquitetura ou da origem do roteiro.
+
+Serão revisadas manualmente 48 conversas, organizadas em 24 pares.
+Para cada combinação de situação-base e tamanho da base de conhecimento,
+será sorteada uma combinação de variação de redação e repetição, com
+semente registrada. Cada par reunirá as duas conversas produzidas
+pelas arquiteturas sob a condição sorteada.
+
+O pesquisador aplicará os critérios previamente definidos às
+transcrições, apresentadas em ordem aleatória, sem identificação
+da arquitetura e sem acesso às avaliações automáticas. Para os
+critérios com decisão binária, a concordância será reportada pelo
+percentual de concordância e pelo coeficiente kappa de Cohen. Para
+as pontuações comparáveis em uma escala comum, será reportado o
+erro absoluto médio entre as notas humana e automática.
+
+A identificação da área de atendimento será avaliada por turno,
+comparando a área registrada pelo sistema com a área esperada no
+gabarito. Na arquitetura de agente único, será registrada a área
+declarada na saída estruturada do agente. Nesse caso, o acerto indica
+que o agente reconheceu a área da solicitação, e a resposta é produzida
+pelo mesmo agente independentemente do rótulo declarado. Na arquitetura
+multiagente, será registrada a área do especialista que efetivamente
+respondeu ao turno. Nesse caso, o acerto indica que o fluxo direcionou
+a mensagem ao especialista esperado.
+
+Um erro de identificação pode ter consequências operacionais na
+arquitetura multiagente, pois a seleção de outro especialista pode
+alterar as instruções e as informações disponíveis para produzir
+a resposta. A acurácia de identificação da área será calculada
+pela proporção de turnos avaliáveis em que a área registrada
+coincide com o gabarito. Serão apresentadas a acurácia geral,
+a acurácia por área esperada e a matriz de confusão de cada
+arquitetura. Os resultados serão interpretados em conjunto com
+a correção das respostas e a conclusão da tarefa.
 
 As trocas internas entre especialistas serão contabilizadas
 separadamente e somente na arquitetura multiagente. As transferências
@@ -584,14 +687,46 @@ O consumo será medido pelo número de chamadas e pelas quantidades de tokens de
 
 em que $T_e$ representa a quantidade de tokens de entrada, $T_s$ a quantidade de tokens de saída, $P_e$ o preço por token de entrada e $P_s$ o preço por token de saída.
 
+A estimativa utiliza a tarifa regular dos tokens de entrada, sem
+considerar descontos associados ao cache. A reutilização de prefixos
+idênticos pode beneficiar as arquiteturas em graus diferentes,
+especialmente quando o agente único reutiliza um prompt longo e fixo.
+Assim, a estimativa pela tarifa regular pode superestimar o custo
+em proporções diferentes para cada arquitetura.
+
 Os preços não serão fixados antecipadamente no texto, pois poderão sofrer alterações. A fonte e a data da consulta serão registradas no momento da execução.
 
 Para cada cenário, serão definidos previamente os comportamentos
 obrigatórios, as informações que deverão ser preservadas e as
-condições necessárias para a conclusão da tarefa. A correção das
-respostas será verificada pela sua conformidade com a base de
-conhecimento e com as regras de atendimento, incluindo a ausência
-de informações inventadas ou de ações não permitidas.
+condições necessárias para a conclusão da tarefa.
+
+A correção das respostas será medida pela fidelidade factual e
+procedimental. A unidade de avaliação será cada afirmação verificável
+ou orientação operacional apresentada pelo assistente. O avaliador
+utilizará como evidência a base de conhecimento correspondente à
+condição experimental, as regras de atendimento, o histórico da
+conversa e, quando aplicável, o registro das ações executadas.
+Para cada cenário e tamanho de base, as mesmas evidências de
+referência serão utilizadas na avaliação das duas arquiteturas.
+
+Cada item verificável será classificado conforme os seguintes critérios:
+
+\begin{itemize}
+    \item \textbf{Correto:} é sustentado pelas evidências disponíveis
+    e respeita as regras de atendimento.
+    \item \textbf{Sem suporte:} apresenta como confirmado um fato ou
+    uma ação que não pode ser verificada nas evidências disponíveis.
+    \item \textbf{Incorreto:} contradiz as evidências disponíveis ou
+    orienta ou declara uma ação incompatível com as regras de atendimento.
+\end{itemize}
+
+A pontuação de fidelidade da conversa será calculada pela razão entre
+o número de itens corretos e o total de itens verificáveis. Conversas
+sem itens verificáveis serão registradas como não avaliáveis para essa
+métrica, e sua frequência será reportada. Também será apresentada a
+proporção de conversas avaliáveis com pelo menos um item sem suporte
+ou incorreto. A mesma rubrica será aplicada pelo modelo avaliador e
+pelo pesquisador durante a revisão manual.
 
 Uma tarefa será considerada concluída quando o sistema cumprir
 as condições previstas no cenário. Nos casos que exigirem
@@ -610,6 +745,29 @@ comparação sob as condições estabelecidas e pela identificação
 das diferenças de qualidade e consumo de recursos observadas
 nos cenários avaliados, independentemente de uma arquitetura
 superar a outra.
+
+A situação-base será a unidade da análise estatística. Para cada
+combinação de situação-base, arquitetura e tamanho da base, as medidas
+serão resumidas a partir das quatro variações de redação e das três
+repetições de cada variação. A conclusão da tarefa será expressa pela
+proporção de conversas concluídas. O acerto na identificação da área
+será calculado por conversa e resumido pela média dessas proporções.
+
+As diferenças entre as arquiteturas nessas duas medidas serão
+examinadas por um teste de permutação pareado no nível das 12
+situações-base. Para as pontuações de qualidade, incluindo a fidelidade 
+factual e procedimental, o consumo de tokens 
+e o número de chamadas ao modelo, será aplicado o teste de Wilcoxon
+pareado às médias por situação-base, em cada tamanho da base de
+conhecimento. Serão reportadas as diferenças observadas e os resultados
+dos testes, com interpretação exploratória.
+
+Para avaliar se a diferença entre as arquiteturas varia com o tamanho
+da base de conhecimento, será calculada, para cada situação-base, a
+diferença entre o desempenho do multiagente e o do agente único em
+cada tamanho. Em seguida, a diferença obtida com a base grande será
+comparada à diferença obtida com a base pequena por meio de um teste
+de permutação pareado por situação-base.
 
 Os resultados serão apresentados em tabelas e gráficos
 comparativos, considerando a qualidade das conversas,
@@ -632,12 +790,21 @@ Dessa forma, não serão enviados dados pessoais reais ao modelo de linguagem ou
 
 Entre os riscos previstos estão a variação das respostas do modelo, alterações ou indisponibilidade da \gls{API}, mudanças na versão do modelo, diferenças excessivas entre os prompts e limitações da avaliação automática de respostas abertas.
 
-A execução única de cada combinação de cenário e arquitetura
-não permitirá medir a variabilidade das respostas para uma
-mesma entrada. As variações de redação ampliarão a cobertura
-das formas de expressão, mas não substituirão execuções
-repetidas. Essa limitação será considerada na interpretação
-dos resultados.
+As repetições permitem observar a variabilidade das respostas para uma
+mesma entrada, e as variações de redação permitem examinar a sensibilidade
+a diferentes formas de expressar a mesma intenção. Como o conjunto é
+formado por 12 situações-base, os resultados serão interpretados como
+evidência exploratória restrita às condições avaliadas.
+
+Como as mensagens do usuário são fixas, o roteiro pode prosseguir
+mesmo quando o agente faz uma pergunta imprevista ou solicita um
+esclarecimento. Isso limita a avaliação da capacidade de adaptação
+e recuperação do diálogo, podendo afetar a conclusão da tarefa.
+Uma alternativa seria utilizar um usuário simulado por um modelo
+de linguagem, como no $\tau$-bench \cite{yao2024taubench}. Essa
+abordagem permite mensagens adaptadas às respostas do agente,
+mas introduz variabilidade adicional nas entradas recebidas
+pelas arquiteturas.
 
 Também existe o risco de uma métrica baseada em modelo atribuir uma pontuação inadequada. Como medidas de controle, as duas arquiteturas serão avaliadas com as mesmas configurações, os encaminhamentos serão verificados por regras determinísticas e uma amostra das respostas será revisada manualmente.
 
