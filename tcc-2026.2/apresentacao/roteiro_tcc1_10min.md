@@ -1,72 +1,81 @@
-# Roteiro de fala — Seminário TCC1
-## Capa · 0:00–0:15
-Olá, sou Wagner Flores dos Santos, do curso de Engenharia de Telecomunicações do IFSC, câmpus São José. Sob orientação do professor Arliones Hoeller, vou apresentar meu pré-projeto sobre duas arquiteturas de chatbot para atendimento de provedores de Internet.
+# Guia de fala do pré-projeto — Seminário TCC1
 
-## 1 — Problema de pesquisa · 0:15–1:10
-Imagine um cliente que começa perguntando sobre planos de Internet. Na mesma conversa, ele informa que já é assinante e que está sem conexão. O chatbot precisa perceber que a necessidade mudou e aproveitar o que o cliente já informou.  
+Wagner Flores dos Santos · Engenharia de Telecomunicações · IFSC Câmpus São José  
+Orientador: Prof. Arliones Stevert Hoeller Júnior
 
-Neste trabalho, o chatbot usa um modelo de linguagem em grande escala, também chamado de LLM. Esse modelo pode operar como um agente que atende todas as áreas ou como parte de um sistema que distribui o atendimento entre especialistas. Cada configuração pode afetar a continuidade da conversa e os recursos consumidos. A pergunta do trabalho é: como essas duas arquiteturas diferem em qualidade, encaminhamentos e consumo de recursos ao longo de uma conversa?
+**Meta de ensaio: 9min20s, com 40 segundos de margem.** Os tempos incluem as transições. A capa vem antes dos slides numerados de 1 a 10. Use a frase em negrito de cada seção como lembrete e desenvolva a ideia com suas palavras. Os exemplos de fala podem ser ampliados durante o ensaio.
 
-Faça uma pausa curta antes da pergunta de pesquisa.
-## 2 — Justificativa · 1:10–1:55
-No agente único, as regras das quatro áreas ficam concentradas em um só agente. Isso simplifica a coordenação, mas faz com que as instruções de várias áreas precisem coexistir. No multiagente, cada especialista trabalha com instruções mais focadas. Em contrapartida, o sistema precisa decidir quem assume o atendimento e garantir que as informações relevantes cheguem a esse especialista. A comparação vai mostrar se aparecem ganhos de qualidade, qual é o consumo associado e em quais situações essas diferenças ficam mais claras.
+## Capa · 0:00 a 0:25
+**Apresente o recorte em uma frase.**
 
-## 3 — Lacuna na literatura · 1:55–2:50
-Entre os trabalhos revisados, Moncada e colaboradores estudam classificação e resposta a chamados. Lee e colaboradores apresentam uma arquitetura aplicada a telecomunicações. Amri e colaboradores já comparam agente único e multiagente em diálogos, com foco no encaminhamento para atendimento humano.  
+“Bom dia. Meu nome é Wagner Flores dos Santos. Meu pré-projeto compara duas formas de organizar um chatbot para o atendimento de um provedor de Internet: uma com agente único e outra com múltiplos agentes. Quero entender como elas se comportam quando o volume de informações disponíveis aumenta.”
 
-A questão que fica aberta nesse conjunto de trabalhos é como avaliar, dentro do mesmo experimento, a qualidade da conversa, a preservação das informações, a conclusão da tarefa, os encaminhamentos e o consumo de recursos. É esse o recorte do meu pré-projeto, aplicado a conversas de atendimento de um provedor de Internet.
+## Slide 1 · Problema de pesquisa · 0:25 a 1:15
+**O cliente fornece dados aos poucos e pode mudar de assunto.**
 
-Olhe para a câmera na frase sobre a lacuna. Use a tabela como apoio para citar os três trabalhos.
+“Em um atendimento típico, o cliente pode começar perguntando por um plano e, depois, dizer que já é assinante e está sem conexão. O sistema precisa identificar a demanda atual e manter os fatos que ainda são relevantes. É nesse tipo de conversa que quero comparar as duas arquiteturas. Minha pergunta é como elas diferem em qualidade, encaminhamento e consumo de recursos, e se essa diferença muda quando a base de conhecimento cresce. As duas vão utilizar um LLM, ou seja, um modelo de linguagem em grande escala.”
 
-## 4 — Objetivos · 2:50–3:30
-O objetivo geral é comparar experimentalmente uma arquitetura de agente único e uma multiagente no atendimento textual de um provedor de Internet. Para isso, vou definir a base de conhecimento e as regras comuns, implementar dois protótipos e preparar os mesmos cenários para ambos. Em seguida, vou avaliar as respostas, a conclusão das tarefas e os encaminhamentos. Também vou registrar o número de chamadas e os tokens consumidos para estimar o custo de cada conversa.
+## Slide 2 · Justificativa · 1:15 a 2:00
+**Centralizar ou especializar traz consequências diferentes.**
 
-## 5 — Arquitetura de agente único · 3:30–4:20
-Neste primeiro diagrama, a mensagem do usuário chega ao orquestrador, que é o componente de controle implementado em Python. Ele organiza o histórico e os fatos coletados, disponibiliza essas informações ao agente e registra a execução.  
+“Com um agente único, todas as regras ficam reunidas no contexto do mesmo agente. Com especialistas, o contexto de cada agente pode ser mais focado, mas o sistema passa a tomar decisões sobre quem deve responder e quais informações precisam acompanhar o atendimento. A base pequena terá o conteúdo necessário para resolver os cenários. A grande incluirá esse mesmo conteúdo e documentos sobre outros procedimentos. Assim, as respostas necessárias continuam disponíveis nos dois tamanhos.”
 
-O agente recebe a base completa, com as regras de primeiro atendimento, comercial, suporte técnico e ouvidoria. A cada mensagem, esse mesmo agente identifica a área e produz a resposta. Se o assunto mudar de comercial para suporte, muda a regra que ele precisa aplicar, mas a conversa continua com o mesmo agente.
+## Slide 3 · Trabalhos relacionados · 2:00 a 2:45
+**Explique a lacuna com dois exemplos da tabela.**
 
-Aponte, nesta ordem, para usuário, orquestrador e agente. Depois indique onde fica o histórico.
-6 — Arquitetura multiagente · 4:20–5:25
-No multiagente, o orquestrador também mantém o histórico e os registros. Aqui, a triagem identifica a área, e o orquestrador aciona o especialista responsável. Há uma base comum e informações específicas para cada área.  
+“Lee e colegas mostram uma aplicação multiagente em telecomunicações. Amri e colegas comparam arquiteturas em diálogos com foco na transferência para atendimento humano. No conjunto de estudos que revisei, ficou em aberto avaliar conjuntamente a qualidade da conversa, a conclusão da tarefa, os encaminhamentos e o consumo de recursos, observando também o efeito do tamanho da base. Esse é o recorte da minha comparação.”
 
-Enquanto o cliente continuar no mesmo assunto, o especialista permanece ativo. Por exemplo, se o cliente está em suporte e informa que uma luz do equipamento está vermelha, essa mensagem complementa o diagnóstico e pode seguir com o mesmo especialista. Se o cliente passa a tratar de outro assunto, o sistema pode solicitar uma nova triagem.  
+## Slide 4 · Objetivos · 2:45 a 3:25
+**Dois protótipos, dois tamanhos de base e os mesmos cenários.**
 
-As conexões do desenho mostram os caminhos possíveis. Na prática, o experimento vai registrar quais agentes foram acionados e como as informações da conversa foram aproveitadas após uma mudança de área.
+“O objetivo é comparar experimentalmente as duas arquiteturas no atendimento textual de um provedor. Para isso, vou implementar os protótipos, preparar as bases e os roteiros, avaliar as respostas e os encaminhamentos e medir chamadas, tokens e custo. A comparação será feita com o mesmo modelo e com o mesmo acervo total em cada tamanho de base.”
 
-Aponte primeiro para a triagem, depois para suporte técnico e, por fim, volte ao histórico.
+## Slide 5 · Agente único · 3:25 a 4:15
+**Aponte o caminho do usuário ao agente e o papel do histórico.**
 
-## 7 — Cenários de teste · 5:25–6:25
-O conjunto terá quatro áreas, três situações por área e quatro variações de redação por situação. São 12 situações-base que geram 48 cenários. Cada cenário será aplicado uma vez em cada arquitetura, na mesma ordem de mensagens, totalizando 96 conversas completas. Os dados serão fictícios, e as variações preservam os fatos e os critérios de conclusão.  
+“A mensagem passa pelo orquestrador, implementado em Python, e segue ao agente único. Esse agente concentra as regras de primeiro atendimento, comercial, ouvidoria e suporte técnico. O orquestrador consulta e atualiza o histórico e os fatos da conversa. O registro da execução guarda os eventos para a análise. Quando o assunto muda de comercial para suporte, continua sendo o mesmo agente que responde. A área identificada é registrada na saída estruturada.”
 
-No exemplo da tabela, o cliente pede informações sobre planos e fornece o CEP. Depois, diz que está sem Internet e informa o sinal que aparece no equipamento. Por fim, quer registrar uma reclamação. A sequência esperada passa por comercial, suporte e ouvidoria. Esse caso permite observar tanto a mudança de área quanto o uso das informações já fornecidas.
+## Slide 6 · Multiagente · 4:15 a 5:10
+**Aponte a triagem, os especialistas e o retorno ao orquestrador.**
 
-Percorra as três áreas com o cursor. Você pode falar “luz vermelha do equipamento” e seguir sem explicar a sigla LOS.
+“Nesta arquitetura, a triagem ajuda a identificar qual especialista deve atuar. O orquestrador controla os acionamentos e recebe de volta as respostas e decisões. O conhecimento é dividido entre uma parte comum e partes específicas por área. O acervo total é o mesmo do agente único para aquele tamanho de base. Uma decisão de encaminhamento afeta qual especialista responde e quais instruções e informações ele recebe. O histórico e os fatos ajudam a preservar o contexto quando a demanda muda de área.”
 
-## 8 — Métricas e critérios de avaliação · 6:25–7:35
-A avaliação tem quatro partes. Para a qualidade da conversa, vou usar o DeepEval, uma ferramenta que ajuda a avaliar se as respostas foram relevantes, se preservaram informações importantes e se atenderam às necessidades apresentadas. Uma amostra dessas avaliações será revisada manualmente.  
+## Slide 7 · Cenários e execuções · 5:10 a 6:25
+**Use o exemplo da tabela para contar uma história curta.**
 
-Para verificar a correção e a conclusão da tarefa, cada cenário terá critérios definidos antes do teste. Se o caso exigir atendimento humano, por exemplo, indicar esse encaminhamento com as informações necessárias pode ser a conclusão esperada.  
+“São quatro áreas com três situações-base cada. Para cada situação, vou preparar quatro versões de redação, mantendo os fatos, a sequência das demandas e os critérios de conclusão. Isso gera 48 roteiros. Cada roteiro será executado em duas arquiteturas, dois tamanhos de base e três repetições, chegando a 576 conversas previstas.
 
-Para analisar os encaminhamentos, vou comparar a área esperada a cada mensagem com a área registrada pelo agente único ou com a área do especialista acionado no multiagente. Isso permite medir os acertos e identificar quais áreas foram confundidas. Por fim, os registros em Python vão contabilizar chamadas e tokens de entrada e saída para estimar o custo.
+Neste exemplo, o cliente começa perguntando pelos planos e informa o CEP. Depois diz que já é assinante e está sem Internet, e informa que a luz LOS está vermelha. A área esperada passa de comercial para suporte. No último turno, ele pede para registrar uma reclamação formal. A área esperada passa a ser ouvidoria. Esse roteiro permite observar se o sistema acompanha a mudança de assunto e preserva os fatos úteis ao atendimento.”
 
-Se precisar recuperar tempo aqui, fale em “acertos por área” e avance para o custo. Preserve a explicação de como a área observada é obtida em cada arquitetura.
+## Slide 8 · Avaliação · 6:25 a 7:45
+**Separe qualidade, conclusão, encaminhamento e consumo na sua fala.**
 
+“Vou avaliar se as respostas são relevantes, se aproveitam fatos informados antes e se a conversa cobre o que era necessário. A rubrica de fidelidade verifica se as afirmações e orientações têm respaldo na base, no histórico e nas regras. Já a conclusão da tarefa depende do cumprimento dos critérios obrigatórios do gabarito.
 
-## 9 — Piloto, controles e limites · 7:35–8:20
-As duas arquiteturas vão usar o GPT-4.1 mini com os mesmos parâmetros, o mesmo conteúdo de atendimento, as mesmas regras e as mesmas mensagens de teste. A avaliação também usará o mesmo avaliador e os mesmos limiares. O piloto serve para encontrar ambiguidades e ajustar o procedimento. Depois dele, as configurações serão fixadas, e somente as execuções do experimento principal entrarão na comparação. Como haverá uma execução por cenário em cada arquitetura, a análise fica restrita às condições testadas e não estima a variação do modelo para uma entrada repetida.
+Também vou verificar a área por turno e se a indicação de atendimento humano foi adequada. Chamadas e tokens serão extraídos dos registros, e o custo será estimado a partir dos tokens de entrada e saída. O Claude Sonnet 4.6 será o avaliador automático. Vou revisar manualmente 48 conversas, em 24 pares de condições equivalentes, para medir a concordância com a avaliação automática.”
 
-##  10 — Cronograma e fechamento · 8:20–9:00
-Em fevereiro e março, a previsão é preparar a base, os protótipos e os cenários. O piloto antecede o experimento, previsto para abril, e a análise segue até maio. A defesa está prevista para junho, conforme o calendário da unidade curricular.  
+## Slide 9 · Piloto, controles e análise · 7:45 a 8:40
+**As 576 conversas são execuções. A situação-base é a unidade de análise.**
 
-Voltando à pergunta inicial, especializar o atendimento pode ajudar em determinadas conversas e também acrescenta decisões de coordenação. Ao medir qualidade, encaminhamentos e consumo nas mesmas situações, o TCC2 pretende mostrar em que condições cada arquitetura faz sentido para esse tipo de atendimento. Obrigado.
+“As duas arquiteturas vão usar GPT-4.1-mini com temperatura 0,2. Cada roteiro terá as mesmas mensagens, na mesma ordem, em todas as condições. No piloto, vou verificar os roteiros, os registros e os critérios de avaliação. Depois, vou fixar os prompts e as configurações antes de iniciar o experimento principal.
 
-## Perguntas que eu faria como banca
-- “Como você evita favorecer uma arquitetura com um prompt melhor?”
-  “Vou manter o mesmo conteúdo de atendimento e as mesmas regras. Os prompts serão estruturados de acordo com a responsabilidade de cada agente. Depois do piloto, vou versionar e fixar os prompts, os cenários e as configurações para executar a comparação.”
-- “Por que 48 cenários e só uma execução por arquitetura?”
-  “O desenho cobre quatro áreas, três situações por área e quatro redações por situação. Isso permite comparar as duas arquiteturas nas mesmas entradas e observar o efeito de diferentes formas de expressão. Medir a variação para uma entrada idêntica exigiria repetições, o que fica como limitação do estudo.”
-- “O próprio modelo decide se a resposta foi boa?”
-  “O DeepEval apoia a avaliação de relevância, retenção e completude, com o mesmo avaliador para os dois protótipos e revisão manual de uma amostra. A área esperada, as condições de conclusão e o consumo também são verificados com critérios definidos previamente e registros da execução.”
-- “Quem define a resposta esperada dos cenários?”
-  “O pesquisador define e revisa os comportamentos esperados com base nas regras de atendimento. O Synthesizer do DeepEval pode sugerir descrições e desfechos. As mensagens finais e os critérios são revisados e fixados antes da comparação.”
+Na análise, as quatro variações e as três repetições serão resumidas por situação-base, arquitetura e tamanho de base. Depois, vou comparar as arquiteturas dentro das mesmas situações. Os resultados serão exploratórios e se referem ao modelo, aos protótipos e aos cenários escolhidos.”
+
+## Slide 10 · Cronograma e fechamento · 8:40 a 9:20
+**Feche retomando a pergunta de pesquisa.**
+
+“No TCC2, começo pela implementação dos protótipos e pela preparação dos cenários. Depois vêm o piloto, a execução definitiva, a análise e a redação. Ao final, quero mostrar em quais situações aparecem diferenças de qualidade e consumo entre agente único e multiagente e como essas diferenças variam com o tamanho da base. Obrigado.”
+
+## Consulta rápida para as perguntas da banca
+
+| Se perguntarem | Responda em uma ou duas frases |
+|---|---|
+| **Como o Transformer entra no projeto?** | A atenção ajuda o modelo a relacionar dados da conversa e regras fornecidas no contexto. Uso o mesmo modelo nas duas condições e comparo a organização dos agentes. |
+| **Para que serve o kappa de Cohen?** | Mede a concordância entre a avaliação manual e a automática nos critérios binários, considerando a concordância esperada pelas frequências dos rótulos. Reporto também o percentual de concordância. |
+| **Por que Wilcoxon pareado?** | Cada situação-base gera uma diferença entre as médias das duas arquiteturas. Para cada tamanho de base, o Wilcoxon usa o sinal e a ordem das magnitudes dessas diferenças nas pontuações, nos tokens e nas chamadas. |
+| **E a conclusão da tarefa e o acerto de área?** | Resumo essas medidas em proporções por situação-base e comparo as arquiteturas com um teste de permutação pareado. Para verificar o efeito do tamanho da base, comparo a diferença entre arquiteturas na base grande com a diferença na base pequena. |
+| **Quem decide o número de turnos?** | Eu defino os turnos de cada situação-base conforme os comportamentos que quero observar. As variações preservam a sequência das demandas e cada roteiro é aplicado com as mesmas mensagens em todas as condições. |
+| **Por que usar mensagens fixas?** | Para controlar as entradas da comparação. Isso limita a adaptação do diálogo. No τ-bench, um modelo interpreta o cliente e gera as mensagens turno a turno. |
+| **Como é feita a seleção dos trabalhos?** | Na busca inicial, 250 registros foram importados para o Zotero, 216 ficaram após a remoção das duplicatas e 153 passaram pela triagem inicial. Cinco trabalhos da busca entraram na revisão e as demais referências vieram de indicações do orientador. Explique o critério efetivamente usado na seleção final. |
+
+**No ensaio:** cronometre uma passagem com os slides. Se passar de 9min20s, resuma a revisão bibliográfica e o cronograma. Preserve o exemplo do slide 7 e a distinção entre as 576 conversas e as 12 situações-base. Os slides reserva entram durante as perguntas.

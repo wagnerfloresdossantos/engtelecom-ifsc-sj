@@ -550,4 +550,88 @@ tamanho da base.
 \end{itemize}
 
 \end{frame}
+
+\begin{frame}{Reserva: como o Transformer usa o contexto}
+\small
+
+Vaswani et al. (2017) propuseram o Transformer e o testaram
+principalmente em tradução automática. Na autoatenção, o modelo
+pode relacionar diretamente posições diferentes de uma sequência.
+
+\begin{exampleblock}{Exemplo de atendimento}
+\textbf{Cliente:} Estou sem internet desde ontem.\\
+\textbf{Atendente:} Qual é o seu CPF?\\
+\textbf{Cliente:} Já informei ele no início da conversa.
+\end{exampleblock}
+
+Para interpretar \textbf{``ele''}, é útil relacioná-lo a
+\textbf{``CPF''}. Para retomar o atendimento, também é útil recuperar
+\textbf{``sem internet desde ontem''}.
+
+\medskip
+\textbf{No TCC.} As duas arquiteturas usam o mesmo modelo.
+O experimento compara como a organização em agente único ou
+multiagente afeta o atendimento sob dois tamanhos de base.
+
+\end{frame}
+
+\begin{frame}{Reserva: concordância entre a avaliação manual e a automática}
+\small
+
+Na revisão manual de \textbf{48 conversas}, as duas avaliações
+classificam os mesmos atendimentos. Para cada critério binário,
+como \textbf{tarefa concluída ou não concluída}, serão reportadas
+duas medidas.
+
+\begin{itemize}
+    \item \textbf{Percentual de concordância.}
+    Se as duas avaliações concordarem em 42 das 48 conversas,
+    a concordância observada será de \(87{,}5\%\).
+
+    \item \textbf{Kappa de Cohen (\(\kappa\)).}
+    Mede a concordância em relação ao que seria esperado
+    pelas frequências com que cada avaliador usa os rótulos.
+\end{itemize}
+
+\begin{block}{Como interpretar}
+\(\kappa=1\) indica concordância perfeita.
+\(\kappa=0\) indica concordância igual à esperada pelas
+frequências dos rótulos.
+\(\kappa<0\) indica concordância abaixo dessa expectativa.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Reserva: como o Wilcoxon compara as arquiteturas}
+\small
+
+\textbf{O que forma um par?} Para cada tamanho de base e cada
+métrica, calcula-se a média das execuções de cada arquitetura
+na mesma situação-base. Cada uma das \textbf{12 situações-base}
+gera uma diferença: multiagente menos agente único.
+
+\medskip
+\textbf{Exemplo fictício.} Em ``sem internet'', se as médias de
+fidelidade factual forem 3 no agente único e 4 no multiagente,
+a diferença será \(+1\) ponto.
+
+\begin{center}
+\begin{tabular}{lcccc}
+    \hline
+    Diferença & \(+1\) & \(-2\) & \(+3\) & \(+4\) \\
+    Posição por valor absoluto & 1 & 2 & 3 & 4 \\
+    \hline
+\end{tabular}
+\end{center}
+
+O teste soma as posições por sinal. No exemplo, as diferenças
+positivas somam \(1+3+4=8\) e as negativas somam \(2\).
+
+\medskip
+\textbf{No TCC.} O teste será aplicado às pontuações de qualidade,
+aos tokens e às chamadas ao modelo. As diferenças observadas
+e os valores-\(p\) serão interpretados de forma exploratória.
+
+\end{frame}
+
 \end{document}
