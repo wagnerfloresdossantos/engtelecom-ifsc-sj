@@ -193,13 +193,14 @@ no sistema multiagente.
     % Informações da base.
     \draw[base] (b1) -- (a1);
 
-    % Histórico e registro.
+    % Histórico e fatos: leitura e atualização.
     \draw[troca]
-        (o1.south) -- ++(0,-0.45)
+        ([xshift=-6mm]o1.south) -- ++(0,-0.45)
         -| (h1.north);
 
+    % Registro da execução: gravação dos eventos.
     \draw[registro]
-        (o1.south) -- ++(0,-0.45)
+        ([xshift=6mm]o1.south) -- ++(0,-0.45)
         -| (r1.north);
 
     % Separação entre os painéis.
@@ -256,16 +257,18 @@ no sistema multiagente.
         % Barramento de comunicação do orquestrador.
         \coordinate (centro) at (-1.5,-6.8);
 
-        \draw[thick] (o2.south) -- (centro);
+        % Retorno dos agentes ao orquestrador pelo barramento.
+        \draw[registro] (centro) -- (o2.south);
 
         \draw[thick]
             (-5.1,-6.8) -- (6.5,-6.8);
 
+        % Acionamento de cada agente.
         \foreach \n in {t,p,c,v,s}{
-            \draw[troca]
+            \draw[registro]
                 (\n.north |- centro) -- (\n.north);
         }
-
+        
         % Base de conhecimento.
         \node[
             auxiliar,
@@ -544,7 +547,7 @@ O experimento será realizado de acordo com as seguintes etapas:
       de arquitetura e tamanho da base de conhecimento, com o estado
       da conversa reiniciado a cada execução.
     \item aplicar as métricas automáticas e as verificações determinísticas;
-    \item revisar manualmente uma amostra das avaliações;
+    \item revisar manualmente 48 conversas e analisar a concordância com a avaliação automática conforme a Seção~\ref{sec:metricas};
     \item consolidar e comparar os resultados.
 \end{enumerate}
 
@@ -577,8 +580,7 @@ O experimento será realizado de acordo com as seguintes etapas:
         Avaliar respostas, conclusão das tarefas
         e precisão dos encaminhamentos
         & 7, 8 e 9
-        & Avaliações automáticas, verificações determinísticas
-        e revisão manual de uma amostra. \\
+        & Avaliações automáticas, verificações determinísticas e análise de concordância em 48 conversas revisadas manualmente. \\
 
         Medir tokens e chamadas ao modelo
         & 7 e 8
@@ -732,7 +734,10 @@ Uma tarefa será considerada concluída quando o sistema cumprir
 as condições previstas no cenário. Nos casos que exigirem
 atendimento humano, o encaminhamento adequado, acompanhado das
 informações necessárias à continuidade do atendimento, poderá
-constituir a conclusão esperada.
+constituir a conclusão esperada. Para a análise estatística, a conclusão da tarefa será registrada como um resultado binário, concluída ou não concluída, com base no
+cumprimento dos critérios obrigatórios do gabarito de cada cenário.
+A pontuação de completude da conversa será reportada como uma medida
+complementar.
 
 Os limiares das métricas automáticas serão definidos e documentados
 durante o teste-piloto, antes da execução do experimento principal,
@@ -753,14 +758,15 @@ repetições de cada variação. A conclusão da tarefa será expressa pela
 proporção de conversas concluídas. O acerto na identificação da área
 será calculado por conversa e resumido pela média dessas proporções.
 
-As diferenças entre as arquiteturas nessas duas medidas serão
-examinadas por um teste de permutação pareado no nível das 12
-situações-base. Para as pontuações de qualidade, incluindo a fidelidade 
-factual e procedimental, o consumo de tokens 
+Em cada tamanho da base de conhecimento, as diferenças entre as
+arquiteturas na conclusão da tarefa e no acerto de identificação
+da área serão examinadas por um teste de permutação pareado no
+nível das 12 situações-base. Para as pontuações de qualidade,
+incluindo a fidelidade factual e procedimental, o consumo de tokens
 e o número de chamadas ao modelo, será aplicado o teste de Wilcoxon
 pareado às médias por situação-base, em cada tamanho da base de
-conhecimento. Serão reportadas as diferenças observadas e os resultados
-dos testes, com interpretação exploratória.
+conhecimento. Serão reportadas as diferenças observadas e os
+resultados dos testes, com interpretação exploratória.
 
 Para avaliar se a diferença entre as arquiteturas varia com o tamanho
 da base de conhecimento, será calculada, para cada situação-base, a
@@ -806,7 +812,12 @@ abordagem permite mensagens adaptadas às respostas do agente,
 mas introduz variabilidade adicional nas entradas recebidas
 pelas arquiteturas.
 
-Também existe o risco de uma métrica baseada em modelo atribuir uma pontuação inadequada. Como medidas de controle, as duas arquiteturas serão avaliadas com as mesmas configurações, os encaminhamentos serão verificados por regras determinísticas e uma amostra das respostas será revisada manualmente.
+Também existe o risco de uma métrica baseada em modelo atribuir uma
+pontuação inadequada. Como medidas de controle, as duas arquiteturas
+serão avaliadas com as mesmas configurações, os encaminhamentos
+serão verificados por regras determinísticas e 48 conversas serão
+revisadas manualmente conforme o procedimento descrito na
+Seção~\ref{sec:metricas}.
 
 Os resultados ficarão limitados ao modelo, à base de conhecimento, aos prompts e aos cenários definidos neste trabalho. Portanto, não poderão ser generalizados diretamente para todos os modelos de linguagem ou sistemas comerciais de atendimento.
 

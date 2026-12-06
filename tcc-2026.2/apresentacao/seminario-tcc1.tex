@@ -32,14 +32,15 @@
 \author{Wagner Flores dos Santos}
 \institute{Engenharia de Telecomunicações -- IFSC Câmpus São José\\Orientador: Prof. Arliones Stevert Hoeller Júnior, Dr.}
 \date{2026.2}
-\newcommand{\origem}{\fonte{Pré-projeto do autor, versão disponibilizada em 14/11/2026.}}
 \begin{document}
 % Capa: 20 s. Conteúdo principal: 8 min 40 s. Total planejado: 9 min.
 \begin{frame}[plain,noframenumbering]\maketitle\end{frame}
 %% Tempo: 55 s
 \begin{frame}{Especializar agentes pode melhorar o atendimento, mas tem custo}
 \begin{block}{Problema de pesquisa}
-Como agente único e multiagente diferem em qualidade, encaminhamentos e consumo de recursos ao longo de uma conversa?
+Como agente único e multiagente diferem em qualidade do atendimento,
+encaminhamentos e consumo de recursos? Como essas diferenças variam
+com o tamanho da base de conhecimento?
 \end{block}
 \vspace{.25cm}
 \begin{itemize}
@@ -47,7 +48,7 @@ Como agente único e multiagente diferem em qualidade, encaminhamentos e consumo
 \item O cliente informa dados aos poucos e pode mudar de assunto.
 \item Mais agentes acrescentam decisões e comunicação ao atendimento.
 \end{itemize}
-\origem
+
 \end{frame}
 
 \begin{frame}{A escolha da arquitetura afeta qualidade e recursos}
@@ -64,7 +65,9 @@ Especialização; novas decisões e possível perda de contexto.
 \end{block}
 \end{columns}
 \vspace{.35cm}
-\textbf{Justificativa:} medir se os ganhos observados compensam chamadas e tokens adicionais.
+\textbf{Tamanho da base:} a base grande contém toda a documentação
+da base pequena e acrescenta informações sobre outros procedimentos
+do provedor.
 \fonte{Síntese do pré-projeto; Yan et al. (2026); Amri et al. (2026).}
 \end{frame}
 
@@ -86,16 +89,19 @@ Avaliar conjuntamente qualidade, retenção, conclusão, encaminhamentos e consu
 
 \begin{frame}{O objetivo é comparar as arquiteturas sob condições comuns}
 \begin{block}{Objetivo geral}
-Comparar experimentalmente agente único e multiagente no atendimento textual de um provedor de Internet.
+Comparar experimentalmente agente único e multiagente no atendimento
+textual de um provedor de Internet, sob duas condições de tamanho da
+base de conhecimento.
 \end{block}
 \vspace{.2cm}
 \begin{enumerate}
-\item Definir base e regras comuns; implementar dois protótipos.
+\item Preparar uma base pequena e uma grande, definir regras comuns
+      às duas arquiteturas e implementar os dois protótipos.
 \item Elaborar e revisar os cenários conversacionais.
 \item Avaliar respostas, conclusão e encaminhamentos.
 \item Medir chamadas, tokens e custo; comparar as diferenças.
 \end{enumerate}
-\origem
+
 \end{frame}
 
 \begin{frame}{Um único agente concentra as regras das quatro áreas}
@@ -178,15 +184,16 @@ Comparar experimentalmente agente único e multiagente no atendimento textual de
     \draw[troca] (o1) -- (a1);
     % Informações da base.
     \draw[base] (b1) -- (a1);
-    % Histórico e registro.
+    % Histórico e fatos: leitura e atualização.
     \draw[troca]
-        (o1.south) -- ++(0,-0.45)
+        ([xshift=-6mm]o1.south) -- ++(0,-0.45)
         -| (h1.north);
+    % Registro da execução: gravação dos eventos.
     \draw[registro]
-        (o1.south) -- ++(0,-0.45)
+        ([xshift=6mm]o1.south) -- ++(0,-0.45)
         -| (r1.north);
     \end{tikzpicture}}
-\par\vspace{.25cm}\small O orquestrador mantém o histórico e os registros; o agente decide e responde.\\[.2cm] Linhas tracejadas: informações disponibilizadas ao agente.
+\par\vspace{.25cm}
 \fonte{TikZ da Figura 1 da monografia do autor, adaptado apenas para apresentação em dois slides.}
 \end{frame}
 
@@ -282,42 +289,35 @@ Comparar experimentalmente agente único e multiagente no atendimento textual de
             {\robo\\Suporte\\técnico};
         % Barramento de comunicação do orquestrador.
         \coordinate (centro) at (-1.5,-6.8);
-        \draw[thick] (o2.south) -- (centro);
+
         \draw[thick]
             (-5.1,-6.8) -- (6.5,-6.8);
+
+        % Retorno compartilhado dos agentes ao orquestrador.
+        \draw[registro] (centro) -- (o2.south);
+
+        % Acionamento de cada agente.
         \foreach \n in {t,p,c,v,s}{
-            \draw[troca]
-                (\n.north |- centro) -- (\n.north);
-        }
-        % Base de conhecimento.
-        \node[
-            auxiliar,
-            text width=55mm
-        ] (b2) at (0.7,-10.7)
-            {Base comum e bases por área};
-        \coordinate (bases) at (0.7,-9.7);
-        \draw[dashed,gray!80]
-            (b2.north) -- (bases);
-        \draw[dashed,gray!80]
-            (-5.1,-9.7) -- (6.5,-9.7);
-        \foreach \n in {t,p,c,v,s}{
-            \draw[base]
-                (\n.south |- bases) -- (\n.south);
+            \draw[registro]
+            (\n.north |- centro) -- (\n.north);
         }
     \end{scope}
     \end{tikzpicture}}
-\par\vspace{.25cm}\scriptsize Conexões: possibilidades de comunicação, sem execução simultânea obrigatória.\\O especialista permanece ativo; mudanças de assunto solicitam nova triagem.\\Linhas tracejadas: base comum e informações por responsabilidade.
+\par\vspace{.25cm}
 \fonte{TikZ da Figura 1 da monografia do autor, adaptado apenas para apresentação em dois slides.}
 \end{frame}
 
-\begin{frame}{48 cenários testarão continuidade e mudanças de assunto}
+\begin{frame}{12 situações-base geram 48 roteiros de teste}
 \begin{columns}[T]
 \column{.49\textwidth}
 \begin{block}{Conjunto de teste}
-4 áreas $\times$ 3 situações $\times$ 4 variações de redação = \textbf{48 cenários}.
+4 áreas $\times$ 3 situações por área = \textbf{12 situações-base}.\\
+4 variações por situação = \textbf{48 roteiros}.
 \end{block}
-Cada cenário nas duas arquiteturas:\\[.15cm]
-\textbf{96 conversas completas}, uma execução por combinação.
+
+\textbf{576 conversas completas}\\[.1cm]
+48 roteiros $\times$ 2 arquiteturas\\
+$\times$ 2 tamanhos de base $\times$ 3 repetições.
 \column{.47\textwidth}
 \small
 \begin{tabular}{@{}p{4cm}p{2.1cm}@{}}\toprule
@@ -326,12 +326,13 @@ Quero conhecer os planos. & Comercial\\
 Meu CEP é 88110-000. & Comercial\\
 Já sou cliente e estou sem Internet. & Suporte\\
 A luz LOS está vermelha. & Suporte\\
-Isso se repete; quero reclamar. & Ouvidoria\\\bottomrule
+Quero registrar uma reclamação formal sobre as interrupções. &
+Ouvidoria\\\bottomrule
 \end{tabular}
 \end{columns}
 \vspace{.35cm}
 \textbf{Dados fictícios.} As variações preservam fatos e critérios de conclusão.
-\origem
+
 \end{frame}
 
 \begin{frame}{A avaliação combinará métricas e verificações objetivas}
@@ -339,15 +340,20 @@ Isso se repete; quero reclamar. & Ouvidoria\\\bottomrule
 \small
 \begin{tabular}{@{}p{3.2cm}p{6.5cm}p{3.5cm}@{}}\toprule
 Dimensão & O que observar & Como verificar\\\midrule
-Qualidade & Relevância, retenção e completude & DeepEval + revisão de amostra\\
-Correção e tarefa & Respeito às regras e condições de conclusão & Critérios por cenário\\
+Qualidade & Relevância, retenção e completude da conversa &
+DeepEval \\
+Correção & Fidelidade à base e às regras de atendimento &
+Rubrica de fidelidade \\
+Conclusão da tarefa & Cumprimento dos critérios obrigatórios do cenário &
+Gabarito: concluída ou não concluída \\
 Encaminhamentos & Área por turno e indicação de humano & Acurácia e matriz de confusão; regras\\
 Recursos & Chamadas, tokens de entrada e saída; custo & Registros em Python\\\bottomrule
 \end{tabular}
-\vspace{.35cm}
-\textbf{Comparação equivalente:} área identificada no agente único versus área do especialista acionado no multiagente.
-\vspace{.2cm}
-Trocas internas serão contadas apenas no multiagente; indicação de humano, nas duas arquiteturas.
+\par\vspace{.2cm}
+{\scriptsize
+\textbf{Avaliador:} Claude Sonnet 4.6.
+\textbf{Revisão manual:} 48 conversas em 24 pares.
+\par}
 \fonte{Pré-projeto, seção 3.7; Confident AI (2026).}
 \end{frame}
 %% Tempo: 65 s
@@ -355,20 +361,21 @@ Trocas internas serão contadas apenas no multiagente; indicação de humano, na
 \begin{columns}[T]
 \column{.53\textwidth}
 \begin{block}{Controles previstos}
-Mesmo GPT-4.1-mini, parâmetros, conteúdo total, regras e mensagens.\\[.2cm]
-Mesmo avaliador e limiares nas duas arquiteturas.
+GPT-4.1-mini com temperatura \(0{,}2\) nas duas arquiteturas.
+Em cada tamanho de base, o conteúdo total, as regras e as mensagens
+serão os mesmos.
 \end{block}
 \textbf{Sequência:} revisar $\rightarrow$ piloto $\rightarrow$ congelar versões $\rightarrow$ executar $\rightarrow$ avaliar.
 \column{.43\textwidth}
 \begin{block}{Limites da interpretação}
-Uma execução não mede a variabilidade da mesma entrada.\\[.2cm]
-48 versões derivam de 12 situações-base.\\[.2cm]
+Três repetições por roteiro em cada condição.
+A análise pareada usa as 12 situações-base e tem caráter exploratório.
 Resultados restritos ao modelo e aos cenários escolhidos.
 \end{block}
 \end{columns}
 \vspace{.25cm}
 Python, arquivos JSON e Git para implementar, registrar e versionar. O piloto fica fora dos resultados finais.
-\origem
+
 \end{frame}
 
 \begin{frame}{O TCC2 entregará evidências para a escolha da arquitetura}
@@ -385,7 +392,9 @@ Preparação e defesa & & & & & X &\\
 Correções e entrega & & & & & X & X\\\bottomrule
 \end{tabular}
 \begin{block}{Mensagem central}
-A especialização pode melhorar o atendimento, mas acrescenta coordenação. O estudo medirá qualidade e recursos para identificar as diferenças, sem pressupor um vencedor.
+O estudo vai verificar se a diferença entre agente único e
+multiagente muda quando a base de conhecimento cresce, considerando
+a qualidade do atendimento e o consumo de recursos.
 \end{block}
 \fonte{Cronograma previsto no pré-projeto; defesa e entrega sujeitas ao calendário oficial.}
 \end{frame}
@@ -406,73 +415,139 @@ A especialização pode melhorar o atendimento, mas acrescenta coordenação. O 
 \fonte{Dados bibliográficos reproduzidos da monografia fornecida.}
 \end{frame}
 
-\begin{frame}{Reserva: escopo e decisões pendentes}
-\begin{itemize}
-\item Atendimento textual, quatro áreas, dados sintéticos e documentos no contexto; sem recuperação dinâmica de documentos.
-\item Sem clientes reais, voz, multimodalidade, ajuste fino, comparação entre modelos ou injeção de falhas.
-\item Latência não será avaliada; a transferência humana será apenas registrada.
-\item Versão exata do modelo, parâmetros, avaliador e limiares: registrar e congelar após o piloto.
-\item TCC1: fundamentação e planejamento; experimento definitivo no TCC2.
-\end{itemize}
-\origem
-\end{frame}
-
-\begin{frame}{Reserva: custo e critérios de sucesso}
-\[C=T_e P_e + T_s P_s\]
-\begin{itemize}
-\item $T_e,T_s$: tokens de entrada e saída; $P_e,P_s$: preço por token.
-\item Registrar fonte e data dos preços no experimento.
-\item Concluir uma tarefa pode significar indicar humano com os dados necessários, quando isso for previsto no cenário.
-\item Sucesso da pesquisa: comparação executada e diferenças analisadas, independentemente da arquitetura com melhor desempenho.
-\end{itemize}
-\origem
-\end{frame}
-
-\begin{frame}{Reserva: os seis estudos fundamentam o recorte da pesquisa}
+\begin{frame}{Referências utilizadas na apresentação (continuação)}
 \footnotesize
-\renewcommand{\arraystretch}{1.15}
+\begin{itemize}
+    \item LIU, N. F. et al. Lost in the Middle: How Language Models Use
+          Long Contexts. \textit{Transactions of the Association for
+          Computational Linguistics}, v.~12, p.~157--173, 2024.
+          DOI: \href{https://doi.org/10.1162/tacl_a_00638}
+                    {10.1162/tacl\_a\_00638}.
+
+    \item YAO, S. et al. \(\tau\)-bench: A Benchmark for Tool-Agent-User
+          Interaction in Real-World Domains. Preprint, 2024.
+          DOI: \href{https://doi.org/10.48550/arXiv.2406.12045}
+                    {10.48550/arXiv.2406.12045}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: escopo e controles do experimento}
+\small
+\begin{itemize}
+    \item Atendimento textual em quatro áreas, com dados fictícios e
+          documentos carregados diretamente no contexto.
+    \item GPT-4.1-mini com temperatura \(0{,}2\) nas duas arquiteturas.
+    \item Claude Sonnet 4.6 como avaliador. O piloto verificará a
+          integração e fixará os limiares das métricas.
+    \item Os roteiros fixos garantem as mesmas entradas, mas limitam a
+          resposta do usuário a perguntas imprevistas. O
+          \(\tau\)-bench usa um usuário simulado para permitir
+          interações adaptativas.
+    \item A indicação de atendimento humano será registrada. A latência
+          fica fora da avaliação.
+\end{itemize}
+\fonte{Monografia revisada, seções 3.4, 3.5 e 3.9; Yao et al. (2024).}
+\end{frame}
+
+\begin{frame}{Reserva: custo e conclusão da tarefa}
+\[
+    C = T_e P_e + T_s P_s
+\]
+\begin{itemize}
+    \item \(T_e\) e \(T_s\) são os tokens de entrada e saída.
+          \(P_e\) e \(P_s\) são os preços por token.
+    \item A estimativa usa a tarifa regular de entrada, sem desconto
+          de cache. A fonte e a data dos preços serão registradas.
+    \item A tarefa será classificada como concluída ou não concluída
+          pelo cumprimento dos critérios obrigatórios do gabarito.
+    \item Quando o cenário prevê atendimento humano, indicar o
+          encaminhamento com os dados necessários pode concluir
+          a tarefa.
+\end{itemize}
+\fonte{Monografia revisada, seção 3.7.}
+\end{frame}
+
+\begin{frame}{Reserva: trabalhos relacionados e recorte da pesquisa}
+\footnotesize
+\renewcommand{\arraystretch}{1.10}
 \begin{tabular}{@{}p{2.9cm}p{5cm}p{5.3cm}@{}}
 \toprule
-Estudo & Contribuição & Limite para esta comparação\\
+Estudo & Contribuição & Limite para esta comparação \\
 \midrule
-Moncada et al. (2025) & Classificação e geração de respostas a chamados & 20 chamados; sem agente único ou conversa com vários turnos\\
-Lee et al. (2025) & Coordenação e especialistas em telecomunicações & Sem avaliação quantitativa própria entre arquiteturas\\
-Yang et al. (2025) & Seleção de agentes por TF-IDF e LLM & 30 consultas; sem avaliação da conversa após a seleção\\
-Amri et al. (2026) & Compara agente único e multiagente em diálogos & Foco na transferência humana; sem consumo de recursos\\
-Yan et al. (2026) & Revisão centrada na comunicação entre agentes & Sem experimento próprio comparando as arquiteturas\\
-Owotogbe (2025) & Proposta para investigar robustez e propagação de falhas & Validação em andamento; sem resultados quantitativos do framework\\
+Moncada et al. (2025) &
+Classificação e respostas a chamados &
+20 chamados; sem agente único ou diálogo com vários turnos \\
+Lee et al. (2025) &
+Coordenação de especialistas em telecomunicações &
+Sem comparação quantitativa própria entre arquiteturas \\
+Yang et al. (2025) &
+Seleção de agentes por TF-IDF e LLM &
+30 consultas; sem avaliação após o encaminhamento \\
+Amri et al. (2026) &
+Compara agente único e multiagente em diálogos &
+Foco na transferência para humanos; sem análise de consumo \\
+Yan et al. (2026) &
+Revisão sobre comunicação entre agentes &
+Sem experimento próprio comparando as arquiteturas \\
+Owotogbe (2025) &
+Proposta de avaliação de robustez e propagação de falhas &
+Sem resultados quantitativos de validação na publicação \\
+Liu et al. (2024) &
+Efeito do tamanho do contexto e da posição da informação &
+Tarefas de recuperação de informação em contexto longo \\
 \bottomrule
 \end{tabular}
-\par\vspace{.2cm}
-\textbf{Recorte do TCC:} qualidade, retenção, conclusão, encaminhamentos e recursos avaliados conjuntamente.
-\fonte{Síntese da revisão da monografia, seções 2.2 e 2.3. Referências completas no slide anterior.}
+\fonte{Monografia revisada, seções 2.1.3, 2.2 e 2.3.}
 \end{frame}
 
-\begin{frame}{Reserva: DeepEval avalia; Synthesizer apoia os cenários}
+\begin{frame}{Reserva: geração dos roteiros e avaliação}
 \small
 \begin{columns}[T]
 \column{.48\textwidth}
-\begin{block}{Antes dos testes: Synthesizer}
+\begin{block}{Preparação dos roteiros}
 \begin{itemize}
-\item Usa contextos ou documentos para sugerir cenários e desfechos esperados.
-\item O pesquisador revisa as sugestões, prepara os turnos e as variações de redação.
-\item As mensagens são fixadas e aplicadas igualmente às duas arquiteturas.
+    \item O Synthesizer sugere roteiros candidatos.
+    \item O pesquisador fixa os gabaritos com base nas regras
+          de atendimento.
+    \item Parte das situações será elaborada manualmente.
 \end{itemize}
 \end{block}
+
 \column{.48\textwidth}
-\begin{block}{Após os testes: DeepEval}
+\begin{block}{Avaliação das conversas}
 \begin{itemize}
-\item Relevância: a resposta atende ao assunto do turno?
-\item Retenção: preserva os fatos informados na conversa?
-\item Completude: atende às necessidades apresentadas?
+    \item DeepEval mede relevância, retenção e completude.
+    \item Uma rubrica adicional mede a fidelidade factual e
+          procedimental.
+    \item O avaliador recebe a transcrição e as evidências,
+          sem identificação da arquitetura ou da origem do roteiro.
 \end{itemize}
 \end{block}
 \end{columns}
-\vspace{.15cm}
+
 \footnotesize
-\textbf{Controles:} revisão humana dos cenários; mesmo avaliador e limiares; revisão manual de uma amostra das avaliações. Encaminhamentos, chamadas e tokens: verificações em Python.
-\par\vspace{.15cm}
-\textbf{Distinção:} gerar cenários não é validá-los. Neste estudo, o Synthesizer não decidirá sozinho o roteiro final nem substituirá a revisão do pesquisador.
-\fonte{Pré-projeto, seções 3.4 e 3.7; documentação DeepEval: \href{https://deepeval.com/docs/golden-synthesizer}{Synthesizer} e \href{https://deepeval.com/docs/metrics-introduction}{métricas}. Consulta: 14/11/2026.}
+\textbf{Revisão manual:} 48 conversas em 24 pares para verificar
+a concordância com o avaliador automático.
+\fonte{Monografia revisada, seções 3.4, 3.5 e 3.7.}
+\end{frame}
+
+\begin{frame}{Reserva: como serão analisadas as 576 conversas?}
+
+\begin{block}{Unidade de análise}
+Os 48 roteiros derivam de 12 situações-base. As variações de redação
+e as repetições são resumidas por situação-base, arquitetura e
+tamanho da base.
+\end{block}
+
+\begin{itemize}
+    \item \textbf{Conclusão da tarefa e acerto de área:}
+          teste de permutação pareado sobre as proporções.
+    \item \textbf{Pontuações, tokens e chamadas:}
+          teste de Wilcoxon pareado sobre os resumos por situação-base.
+    \item \textbf{Efeito do tamanho da base:}
+          comparar a diferença entre arquiteturas obtida com a base
+          grande com a diferença obtida com a base pequena.
+\end{itemize}
+
 \end{frame}
 \end{document}
